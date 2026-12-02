@@ -9,8 +9,14 @@ from functools import wraps
 from os.path import dirname, abspath, join, exists
 from ._compat import to_string, to_unicode, string_types
 
+try:
+    from typing import Any, Callable, FrozenSet, Optional, Sequence, Union
+except ImportError:  # Python < 3.5 without the typing backport
+    pass
+
 
 def cached_property(getter):
+    # type: (Callable[[Any], Any]) -> property
     """
     Decorator that converts a method into memoized property.
     The decorator works as expected only for classes with
@@ -29,12 +35,14 @@ def cached_property(getter):
 
 
 def expand_resource_path(path):
+    # type: (str) -> str
     directory = dirname(sys.modules["sumy"].__file__)
     directory = abspath(directory)
     return join(directory, to_string("data"), to_string(path))
 
 
 def get_stop_words(language):
+    # type: (str) -> FrozenSet[str]
     path = expand_resource_path("stopwords/%s.txt" % language)
     if not exists(path):
         raise LookupError("Stop-words are not available for language %s." % language)
@@ -42,15 +50,18 @@ def get_stop_words(language):
 
 
 def read_stop_words(filename):
+    # type: (str) -> FrozenSet[str]
     with open(filename, "rb") as open_file:
         return frozenset(to_unicode(w.rstrip()) for w in open_file.readlines())
 
 
 class ItemsCount(object):
     def __init__(self, value):
+        # type: (Union[str, int, float]) -> None
         self._value = value
 
     def __call__(self, sequence):
+        # type: (Sequence[Any]) -> Optional[Sequence[Any]]
         if isinstance(self._value, string_types):
             if self._value.endswith("%"):
                 total_count = len(sequence)
